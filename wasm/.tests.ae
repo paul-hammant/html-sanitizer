@@ -18,7 +18,7 @@
 import bldr
 import std.os
 
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         root = _get("root")
         ran = 0

@@ -34,7 +34,7 @@ import std.string
 import bldr (dep, dep_artifact, _get)
 import java (source_layout, jvm_args, skip_below_jdk)
 
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         dep("core/.build.ae")
         dep("java/.build.ae")

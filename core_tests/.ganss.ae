@@ -19,7 +19,7 @@ import std.file
 // docs/ganss-parity.md.
 const BASELINE_FAILING = 36
 
-aeb(cap) {
+aeb(cap, os, file) {
     bldr.build() {
         root = _get("root")
         out = "${root}/target/ganss_parity"

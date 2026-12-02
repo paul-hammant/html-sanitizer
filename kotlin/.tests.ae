@@ -33,7 +33,7 @@ import std.os
 import std.string
 // jvm_args lives in lib/java (the JVM-common setters), not lib/kotlin.
 
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         dep("core/.build.ae")
         dep("java/.build.ae")
