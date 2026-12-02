@@ -62,6 +62,10 @@ aeb(cap) {
         dep("clojure/.tests.ae")
         dep("groovy/.tests.ae")
     
+        // The release pins agree with HTMLSANITIZER_VERSION. Check mode only: it
+        // reads and compares, writes nothing. Never run set mode from here.
+        dep("release/.version.ae")
+    
         return 0
     }
 }

@@ -50,6 +50,11 @@ if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
        (untracked files are fine; 'git status' shows what's dirty)"
 fi
 
+# Every release pin must already name this tag (HTMLSANITIZER_VERSION is the
+# one today); the check node writes nothing. aeb exits 1 when it fails.
+( cd "$ROOT" && HS_RELEASE_TAG="$TAG" aeb release/.version.ae ) \
+  || die "release pins disagree with $TAG — prepare them with: HS_RELEASE_SET=$TAG aeb release/.version.ae (then commit)"
+
 # Build the matrix for this tag unless told to reuse dist.
 if [ "$NO_BUILD" = "0" ]; then
   printf 'publish: building artifacts for %s …\n' "$TAG"

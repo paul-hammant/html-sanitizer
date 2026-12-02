@@ -164,12 +164,24 @@ sanitizer rarely wants.
 - `aeb core/.build.ae` builds the sanitizer core; every binding leaf deps it and gets
   the path via `build.dep_artifact(... "shared_lib")`, handed to the binding
   as **`HTMLSANITIZER_LIB`**.
-- `aeb .presubmit.ae` runs everything.
-- **`aeb` exits 0 even when a leaf returns 1** (reproduced with a 3-line
-  failing leaf — it is an aeb bug, not ours). **Read
-  `target/.aeb/logs/<label>.log`**; every leaf ends with an explicit
-  `PASS` / `SKIPPED` / failure line. Do not trust exit status, and do not
-  report a binding green because `aeb` returned 0.
+- `aeb .presubmit.ae` runs everything, including the release-pin check.
+- `aeb release/.version.ae` checks the release pins against
+  `HTMLSANITIZER_VERSION`; `HS_RELEASE_SET=vX.Y.Z` rewrites them, and
+  `release/publish.sh` gates on `HS_RELEASE_TAG=<tag>`. See
+  `release/README.md`, "Release version pins".
+- Two pin files, two jobs: `ci/versions.env` pins the **toolchain** (ae +
+  aeb; `bootstrap.sh` sources it and the README's get.sh lines repeat it, so
+  keep them matched). `HTMLSANITIZER_VERSION`
+  pins the **release**.
+- **`aeb` exits non-zero when any leaf fails** — `bldr.fail`, a bare
+  `return 1`, a failing member of a target set, or a failing dep under a
+  passing leaf (verified on aeb v0.334; fixed upstream in aeb 97e189d, first
+  tagged v0.283 — an older note here said otherwise). The one trap left is a
+  leaf that **discards** a child's status (`_ = os.system(...)`, an ignored
+  `os.exec` result): aeb cannot see a status the script threw away, so check
+  every child exit code in a leaf. Every leaf still ends its
+  `target/.aeb/logs/<label>.log` with an explicit `PASS` / `SKIPPED` /
+  failure line — read those to see what *ran*.
 - **Never run two top-level `aeb` invocations concurrently** — they clobber
   the shared `target/` workspace. Sequential only.
 - A binding whose toolchain is missing **skips loudly** and returns 0. That is

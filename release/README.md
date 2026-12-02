@@ -50,6 +50,40 @@ someone runs a binding's suite on real Windows.
 **FreeBSD** stays opt-in (`RELEASE_EXTRA_TARGETS=1`) — it needs `AETHER_SYSROOT`
 (a FreeBSD base sysroot) and skips loudly without it.
 
+## Release version pins
+
+The release version has one source of truth, the repo-root
+[`HTMLSANITIZER_VERSION`](../HTMLSANITIZER_VERSION) file (`vX.Y.Z`):
+`release/build.sh` names the assets from it and `core/.getFromGitHubReleases.ae`
+fetches by it (with no baked fallback — a missing file fails the node).
+`release/.version.ae`, an aeb node ported from the sibling selenium repo's
+`release/.version.ae`, checks or rewrites every file that spells it:
+
+```sh
+aeb release/.version.ae                           # check every pin against HTMLSANITIZER_VERSION
+HS_RELEASE_TAG=v0.1.3 aeb release/.version.ae     # check every pin against a tag
+HS_RELEASE_SET=v0.1.3 aeb release/.version.ae     # prepare a release: rewrite every pin
+```
+
+Set mode is all-or-nothing: every pin is found and counted before any file is
+written, and a tag that is not `vX.Y.Z` is rejected. **Never add this node to a
+target set in set mode** — it rewrites tracked files. Check mode writes nothing,
+which is why `.presubmit.ae` deps it. Add a row to the node's `PINS[]` table when
+a new file starts quoting the current release (a binding that fetches the core
+by tag, a doc that says "requires core vX.Y.Z"); history ("v0.1.1 added wasm") is
+never pinned, so it is never rewritten. The per-language package manifests
+(`python/setup.py`, `dart/pubspec.yaml`, …) carry their own package versions and
+are deliberately not pins.
+
+To release:
+
+```sh
+HS_RELEASE_SET=v0.1.3 aeb release/.version.ae
+aeb release/.version.ae
+git commit -am '[release] prepare v0.1.3'
+release/publish.sh v0.1.3      # gates on HS_RELEASE_TAG=v0.1.3 aeb release/.version.ae
+```
+
 ## Cut a GitHub release (manual, no repo settings needed)
 
 ```sh
