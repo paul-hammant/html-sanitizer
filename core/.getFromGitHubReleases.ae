@@ -18,7 +18,7 @@
 // the release. (See the sibling selenium repo's docs/Prebuilt-Engine-Packaging.md.)
 //
 // PURE Aether stdlib, NO shell-out: http.client (download, following GitHub's
-// CDN redirect), cryptography.sha256_file (verify), fs.* (cache + stage),
+// CDN redirect), _sha256_of (verify), fs.* (cache + stage),
 // os.getenv/os.platform/os.arch (locate + release-asset name). No shelled
 // curl/wget/sha256sum, and no `uname -m` — os.arch() (aether 0.681+) supplies
 // the CPU-arch token. Cached under $XDG_CACHE_HOME/html-sanitizer/<tag>/ so one
@@ -37,6 +37,15 @@ import std.os
 import std.fs
 import std.http.client
 import std.cryptography
+
+// A file's SHA-256 as (hex, err), what cryptography.sha256_file was until
+// Aether 0.967.0 removed it (std.cryptography no longer imports std.fs).
+// fs.read_binary is in every Aether, so this needs no newer floor.
+_sha256_of(path: string) -> (string, string) {
+    data, _n, rerr = fs.read_binary(path)
+    if rerr != "" { return "", rerr }
+    return cryptography.sha256_hex(string.bytes(data))
+}
 
 _repo() -> string { return "paul-hammant/html-sanitizer" }
 
@@ -86,7 +95,7 @@ aeb(cap, os, fs, client) {
         if fs.exists(cached) == 1 {
             if string.length(want) == 0 { need = 0 }
             else {
-                have_hex, _he = cryptography.sha256_file(cached)
+                have_hex, _he = _sha256_of(cached)
                 if have_hex == want { need = 0 }
             }
         }
@@ -95,7 +104,7 @@ aeb(cap, os, fs, client) {
             if blen <= 0 { bldr.fail(builder_context(), string.concat("fetch failed: ", asset)) }
             _w = fs.write_binary(cached, string.bytes(body)[0..blen])
             if string.length(want) > 0 {
-                got, _ge = cryptography.sha256_file(cached)
+                got, _ge = _sha256_of(cached)
                 if got != want {
                     bldr.fail(builder_context(), string.concat("checksum mismatch for ", asset))
                 }
