@@ -28,7 +28,7 @@ aeb(cap, os) {
         // saying "ghc not installed" is the honest report either way.
         have = os.system("command -v ghc >/dev/null 2>&1")
         if have != 0 {
-            println("haskell: SKIPPED — ghc not installed (no GHC toolchain on PATH)")
+            bldr.skip("ghc not installed (no GHC toolchain on PATH)")
             return 0
         }
     
@@ -41,7 +41,7 @@ aeb(cap, os) {
         if runner != 0 {
             cabal = os.system("command -v cabal >/dev/null 2>&1")
             if cabal != 0 {
-                println("haskell: SKIPPED — ghc is present but neither runghc nor cabal is (incomplete GHC install)")
+                bldr.skip("ghc is present but neither runghc nor cabal is (incomplete GHC install)")
                 return 0
             }
         }

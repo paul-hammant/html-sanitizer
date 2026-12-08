@@ -24,14 +24,14 @@ aeb(cap, os) {
         // Skip honestly rather than fail the DAG when the toolchain is absent.
         have = os.system("command -v gleam >/dev/null 2>&1")
         if have != 0 {
-            println("gleam: SKIPPED — gleam not installed (no Gleam toolchain on PATH)")
+            bldr.skip("gleam not installed (no Gleam toolchain on PATH)")
             return 0
         }
     
         // Gleam compiles to the BEAM and needs a runtime to run the tests on.
         erl = os.system("command -v erl >/dev/null 2>&1")
         if erl != 0 {
-            println("gleam: SKIPPED — erl not installed (Gleam's erlang target needs OTP)")
+            bldr.skip("erl not installed (Gleam's erlang target needs OTP)")
             return 0
         }
     
@@ -41,7 +41,7 @@ aeb(cap, os) {
         app = "${root}/erlang/_build/htmlsanitizer_nif"
         built = os.system("test -f \"${app}/priv/htmlsanitizer_nif.so\"")
         if built != 0 {
-            println("gleam: SKIPPED — the shared BEAM NIF is not built (see erlang/.build.ae)")
+            bldr.skip("the shared BEAM NIF is not built (see erlang/.build.ae)")
             return 0
         }
     
@@ -51,7 +51,7 @@ aeb(cap, os) {
         // to a failure. `gleam deps download` is the cheapest honest probe.
         deps = os.system("cd \"${root}/gleam\" && gleam deps download >/dev/null 2>&1")
         if deps != 0 {
-            println("gleam: SKIPPED — hex dependencies unavailable offline (gleam deps download failed)")
+            bldr.skip("hex dependencies unavailable offline (gleam deps download failed)")
             return 0
         }
     

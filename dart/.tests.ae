@@ -12,7 +12,7 @@ aeb(cap, os) {
         // Skip honestly rather than fail the DAG when the toolchain is absent.
         have = os.system("command -v dart >/dev/null 2>&1")
         if have != 0 {
-            println("dart: SKIPPED — dart not installed (no Dart SDK on PATH)")
+            bldr.skip("dart not installed (no Dart SDK on PATH)")
             return 0
         }
     
@@ -21,7 +21,7 @@ aeb(cap, os) {
         // fails we skip rather than report a false failure of the binding.
         pg = os.system("cd \"${root}/dart\" && dart pub get --no-example >/dev/null 2>&1")
         if pg != 0 {
-            println("dart: SKIPPED — `dart pub get` failed (no pub cache and no network?)")
+            bldr.skip("`dart pub get` failed (no pub cache and no network?)")
             return 0
         }
     

@@ -161,9 +161,16 @@ find_scala_libs() {
     if command -v scalac >/dev/null 2>&1; then
         sc=$(readlink -f "$(command -v scalac)")
         libdir=$(dirname "$(dirname "$sc")")/lib
-        if [ -d "$libdir" ]; then
-            ls "$libdir"/scala-library*.jar "$libdir"/scala3-library*.jar 2>/dev/null \
-                | tr '\n' ':'
+        # Scala 3.10's distribution has no lib/scala-library*.jar: the jars
+        # live under maven2/ (maven2/org/scala-lang/<artifact>/<ver>/).
+        distdir=$(dirname "$libdir")
+        found=$({ ls "$libdir"/scala-library*.jar "$libdir"/scala3-library*.jar 2>/dev/null \
+                  || true
+                  ls "$distdir"/maven2/org/scala-lang/scala-library/*/scala-library-*.jar \
+                     "$distdir"/maven2/org/scala-lang/scala3-library_3/*/scala3-library_3-*.jar \
+                     2>/dev/null || true; } | grep -v sources | sort -u | tr '\n' ':')
+        if [ -n "$found" ]; then
+            echo "$found"
             return
         fi
     fi

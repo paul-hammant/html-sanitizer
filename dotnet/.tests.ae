@@ -16,7 +16,7 @@ aeb(cap, os) {
         // Skip honestly rather than fail the DAG when the toolchain is absent.
         have = os.system("command -v dotnet >/dev/null 2>&1")
         if have != 0 {
-            println("dotnet: SKIPPED — dotnet not installed (no .NET SDK on PATH)")
+            bldr.skip("dotnet not installed (no .NET SDK on PATH)")
             return 0
         }
     
@@ -25,7 +25,7 @@ aeb(cap, os) {
         // failure.
         sdk = os.system("dotnet --list-sdks 2>/dev/null | grep -q .")
         if sdk != 0 {
-            println("dotnet: SKIPPED — `dotnet` is present but no SDK is installed (runtime only)")
+            bldr.skip("`dotnet` is present but no SDK is installed (runtime only)")
             return 0
         }
     

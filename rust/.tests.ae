@@ -9,11 +9,19 @@ aeb(cap, os) {
         lib = dep_artifact("core/.build.ae", "shared_lib")
         root = _get("root")
     
-        // --offline keeps the run reproducible and network-free once libloading
-        // is in the local cargo registry cache. Drop it for a first fetch.
+        // Fetch the crates first (a no-op once they are in the cargo cache), so a
+        // fresh tree does not fail with "no matching package named libloading".
+        // The test run itself stays --offline. If the fetch fails there is no
+        // cache and no network: nothing can be tested here, so skip.
+        fetched = os.system("cd \"${root}/rust\" && cargo fetch --locked >/dev/null 2>&1 || cargo fetch >/dev/null 2>&1")
+        if fetched != 0 {
+            bldr.skip("`cargo fetch` failed (crates not cached and no network?)")
+            return 0
+        }
+
         rc = os.system("cd \"${root}/rust\" && HTMLSANITIZER_LIB=\"${lib}\" cargo test --offline")
         if rc != 0 {
-            println("rust: cargo test reported failures (is libloading vendored/cached?)")
+            println("rust: cargo test reported failures (cargo test --offline after a successful fetch)")
             return 1
         }
         println("rust: PASS — 12-check conformance + callback shapes")

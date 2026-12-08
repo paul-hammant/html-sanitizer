@@ -56,7 +56,7 @@ aeb(cap, os) {
         }
     
         if ran == 0 {
-            println("wasm: SKIPPED — neither emcc nor zig >= 0.16 installed (see wasm/README.md)")
+            bldr.skip("neither emcc nor zig >= 0.16 installed (see wasm/README.md)")
             return 0
         }
         return 0

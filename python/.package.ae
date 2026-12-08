@@ -26,7 +26,7 @@ aeb(cap, os) {
         // 2. Build the wheel from the existing setup.py.
         rc2 = os.system("cd \"${pydir}\" && rm -rf dist build htmlsanitizer.egg-info && python3 -m build --wheel")
         if rc2 != 0 {
-            println("python package: SKIPPED — `python3 -m build` unavailable (pip install build)")
+            bldr.skip("`python3 -m build` unavailable (pip install build)")
             return 0
         }
     

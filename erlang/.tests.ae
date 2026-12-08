@@ -21,7 +21,7 @@ aeb(cap, os) {
         // Skip honestly rather than fail the DAG when the toolchain is absent.
         have = os.system("command -v erl >/dev/null 2>&1 && command -v erlc >/dev/null 2>&1")
         if have != 0 {
-            println("erlang: SKIPPED — erl not installed (no Erlang/OTP on PATH)")
+            bldr.skip("erl not installed (no Erlang/OTP on PATH)")
             return 0
         }
     
@@ -31,7 +31,7 @@ aeb(cap, os) {
         app = "${root}/erlang/_build/htmlsanitizer_nif"
         built = os.system("test -f \"${app}/priv/htmlsanitizer_nif.so\"")
         if built != 0 {
-            println("erlang: SKIPPED — NIF not built (erl_nif.h missing? install erlang-dev)")
+            bldr.skip("NIF not built (erl_nif.h missing? install erlang-dev)")
             return 0
         }
     
@@ -39,7 +39,7 @@ aeb(cap, os) {
         // a minimal erlang-base install.
         eunit = os.system("erl -noshell -eval 'case code:ensure_loaded(eunit) of {module,_} -> halt(0); _ -> halt(1) end.' >/dev/null 2>&1")
         if eunit != 0 {
-            println("erlang: SKIPPED — eunit not available (install erlang-eunit)")
+            bldr.skip("eunit not available (install erlang-eunit)")
             return 0
         }
     

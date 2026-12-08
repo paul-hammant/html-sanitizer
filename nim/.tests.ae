@@ -26,7 +26,7 @@ aeb(cap, os) {
         // Skip honestly rather than fail the DAG when the toolchain is absent.
         have = os.system("command -v nim >/dev/null 2>&1")
         if have != 0 {
-            println("nim: SKIPPED — nim not installed (no Nim toolchain on PATH)")
+            bldr.skip("nim not installed (no Nim toolchain on PATH)")
             return 0
         }
     

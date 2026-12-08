@@ -22,7 +22,7 @@ aeb(cap, os) {
         if rc == 77 {
             // 77 is this monorepo's "toolchain absent" code, chosen because no
             // compiler or VM uses it for a real failure.
-            println("pharo: SKIPPED — no Pharo VM installed")
+            bldr.skip("no Pharo VM installed")
             return 0
         }
         if rc != 0 {

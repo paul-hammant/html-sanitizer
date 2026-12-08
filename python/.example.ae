@@ -17,7 +17,7 @@ aeb(cap, os) {
     
         rc0 = os.system("ls \"${wheel_dir}\"/*.whl >/dev/null 2>&1")
         if rc0 != 0 {
-            println("python example: SKIPPED — no wheel (python/.package.ae did not produce one)")
+            bldr.skip("no wheel (python/.package.ae did not produce one)")
             return 0
         }
     
@@ -36,7 +36,7 @@ aeb(cap, os) {
             println("python example: no venv support — falling back to `pip install --target`")
             rcf = os.system("rm -rf \"${site}\" && python3 -m pip install -q --break-system-packages --target \"${site}\" \"${wheel_dir}\"/*.whl")
             if rcf != 0 {
-                println("python example: SKIPPED — could not install the wheel anywhere")
+                bldr.skip("could not install the wheel anywhere")
                 return 0
             }
             py = "python3"

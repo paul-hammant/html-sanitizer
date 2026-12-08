@@ -16,7 +16,7 @@ aeb(cap, os) {
         // Skip honestly rather than fail the DAG when the toolchain is absent.
         have = os.system("command -v php >/dev/null 2>&1")
         if have != 0 {
-            println("php: SKIPPED — php not installed (no PHP CLI on PATH)")
+            bldr.skip("php not installed (no PHP CLI on PATH)")
             return 0
         }
     
@@ -25,7 +25,7 @@ aeb(cap, os) {
         // is an environment gap, not a binding failure.
         ffi = os.system("php -r 'exit(extension_loaded(\"ffi\") ? 0 : 1);' >/dev/null 2>&1")
         if ffi != 0 {
-            println("php: SKIPPED — ext-ffi is not loaded (install php-ffi and set extension=ffi)")
+            bldr.skip("ext-ffi is not loaded (install php-ffi and set extension=ffi)")
             return 0
         }
     

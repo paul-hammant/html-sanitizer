@@ -26,14 +26,14 @@ aeb(cap, os) {
         // Skip honestly rather than fail the DAG when the toolchain is absent.
         have = os.system("command -v elixir >/dev/null 2>&1 && command -v mix >/dev/null 2>&1")
         if have != 0 {
-            println("elixir: SKIPPED — elixir not installed (no Elixir/Mix on PATH)")
+            bldr.skip("elixir not installed (no Elixir/Mix on PATH)")
             return 0
         }
     
         // Elixir needs a runtime too; a mix without a working erl cannot boot.
         erl = os.system("command -v erl >/dev/null 2>&1")
         if erl != 0 {
-            println("elixir: SKIPPED — erl not installed (Elixir needs Erlang/OTP)")
+            bldr.skip("erl not installed (Elixir needs Erlang/OTP)")
             return 0
         }
     
@@ -43,7 +43,7 @@ aeb(cap, os) {
         app = "${root}/erlang/_build/htmlsanitizer_nif"
         built = os.system("test -f \"${app}/priv/htmlsanitizer_nif.so\"")
         if built != 0 {
-            println("elixir: SKIPPED — the shared BEAM NIF is not built (see erlang/.build.ae)")
+            bldr.skip("the shared BEAM NIF is not built (see erlang/.build.ae)")
             return 0
         }
     

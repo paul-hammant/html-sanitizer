@@ -66,7 +66,7 @@ aeb(cap, os) {
         // which cannot read the JDK 22+ bytecode the FFM-based Java layer emits).
         kh = os.getenv("KOTLIN_HOME")
         if string.length(kh) == 0 {
-            println("kotlin: SKIPPED — set KOTLIN_HOME to a kotlinc 2.x install")
+            bldr.skip("set KOTLIN_HOME to a kotlinc 2.x install")
             return 0
         }
 

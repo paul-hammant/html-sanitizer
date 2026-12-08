@@ -27,7 +27,7 @@ aeb(cap, os) {
         if rc == 77 {
             // 77 is this monorepo's "toolchain absent" code, chosen because no
             // compiler or JVM uses it for a real failure.
-            println("scala: SKIPPED — no Scala compiler able to read JDK 22+ bytecode")
+            bldr.skip("no Scala compiler able to read JDK 22+ bytecode")
             return 0
         }
         if rc != 0 {
